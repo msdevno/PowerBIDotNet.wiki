@@ -5,8 +5,15 @@ Power BI is on its own a multi-tenant solution, meaning that there is one entry 
 ## Authentication
 The key to being able to do this is how authentication is done for the Power BI APIs. Authentication is the thing that governs which tenant you're working with, and we can use this to our advantage. When using the REST APIs, Power BI needs there to be a authorization bearer token in the request header. This token is something we need to get from Azure Active Directory.
 
-Below shows an image of what we want to accomplish:
+For every tenant we need to collect the necessary information in order for our system to asynchronously in the background be able to publish to the tenants Power BI dashboard. It is probably a good idea to let this collection of information be done by a user representing the tenant itself in an account setting page inside your system. This way you delegate the setup to the end users. The information in the form of access tokens and refresh tokens can then be saved in a data store for each tenant.
+
+To keep your solution scalable, it is recommended that you use something like the Azure EventHub where you can then just publish events either from a part of your system that is able to aggregate / do analysis of data and publish to this instead of publishing directly to Power BI. This enables you to deal with scale and also making your core system less vulnerable. Besides, this is good practice in general for decoupling your system into specific responsibilities. You would then have something like an [EventProcessor](http://blogs.msdn.com/b/kaevans/archive/2015/02/24/scaling-azure-event-hubs-processing-with-worker-roles.aspx) that will then take on the responsibility of dealing with sending the events to the correct Power BI dashboard based on tenant information in the events coming in.
+
+Below shows an image of such a flow:
 ![](Multi Tenant Images/1.png)
+
+In the repository, you will find a working sample that works exactly like this.
+
 
 ### Topology
 The topology of a multi tenant solution would be something like below:
